@@ -1,24 +1,27 @@
 import psutil
 import time
+from flask import Flask, jsonify
+from flask_cors import CORS
+
+import logging
+from datetime import datetime
+
+app = Flask(__name__)
+CORS(app)
 
 print("--- DEBUG: Script has started! ---")
 
-def run_monitor():
-    print("--- PC Vital Signs Monitor Started ---")
-    print("Press Ctrl+C to stop.\n")
-
-    try:
-        while True:
-            cpu_usage = psutil.cpu_percent(interval=1)
-            memory = psutil.virtual_memory()
-
-            output = f"CPU: {cpu_usage}%    RAM: {memory.percent}%"
-            print(output)
-
-            time.sleep(2);
-    except KeyboardInterrupt:
-        print("\nMonitoring stopped by user")
+@app.route("/stats")
+def stats():
+    cpu = psutil.cpu_percent(interval= 0.5)
+    mem = psutil.virtual_memory()
+    return jsonify({
+        "cpu" : cpu,
+        "ram" : mem.percent,
+        "ram_used_gb": round(mem.used/ 1e9, 1),
+        "ram_total_gb": round(mem.total / 1e9, 1)
+    })
 
 if __name__ == "__main__":
-    run_monitor()
+    app.run(port = 5000)
     
